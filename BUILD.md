@@ -8,7 +8,8 @@ RawBlow를 빌드하고 배포용 바이너리를 만드는 방법, 그리고 �
 - C 링커
   - Windows: **MSVC Build Tools** (VCTools 워크로드 + Windows SDK)
   - macOS: Xcode Command Line Tools (`xcode-select --install`)
-  - Linux: gcc/clang + Vulkan 런타임
+  - Linux: gcc/clang + Vulkan 런타임. Ubuntu에서 추가 `-dev` 패키지(libssl-dev 등)는 필요 없다(ONNX Runtime 다운로드는 rustls).
+  - 한글 표시: `fonts-noto-cjk` 또는 `fonts-nanum`
 - 한글 폰트는 OS 폰트에서 런타임 자동 로드
 
 ## 개발 빌드 / 실행

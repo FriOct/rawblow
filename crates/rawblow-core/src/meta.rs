@@ -144,6 +144,7 @@ fn read_exif_inner(path: &Path) -> Option<ExifInfo> {
 /// 파일 앞부분 최대 `max` 바이트만 읽는다.
 fn read_prefix(path: &Path, max: usize) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
+    let _io = crate::iogate::acquire(path);
     let mut buf = Vec::new();
     std::fs::File::open(path)?
         .take(max as u64)
@@ -303,8 +304,28 @@ fn tiff_ifd0_orientation(buf: &[u8]) -> Option<u16> {
     None
 }
 
+/// TIFF 계열 RAW의 EXIF를 읽을 앞부분 크기. IFD0·Exif IFD·MakerNote는 센서 데이터 앞에 모여 있다.
+const TIFF_EXIF_PREFIX: usize = 2 * 1024 * 1024;
+
 fn read_container(path: &Path) -> Option<ExifInfo> {
-    let file = std::fs::File::open(path).ok()?;
+    use std::io::{Read, Seek, SeekFrom};
+    let _io = crate::iogate::acquire(path);
+    let mut file = std::fs::File::open(path).ok()?;
+    // kamadak `read_from_container`는 TIFF로 판정되면 파일 **전체**를 메모리로 읽는다(70MB ARW 한 장에
+    // 로컬 SSD 24ms, HDD 콜드는 ~250ms). 폴더 열 때 촬영시각 정렬이 모든 파일에 이걸 부르므로
+    // TIFF 계열은 앞 2MB만 먼저 파싱한다. 잘려서 못 읽거나 비면(오프셋이 prefix 밖) 전체 읽기로 폴백.
+    let mut magic = [0u8; 4];
+    if file.read_exact(&mut magic).is_ok() && matches!(&magic, b"II*\0" | b"MM\0*") {
+        file.seek(SeekFrom::Start(0)).ok()?;
+        let mut prefix = Vec::new();
+        file.by_ref().take(TIFF_EXIF_PREFIX as u64).read_to_end(&mut prefix).ok()?;
+        if let Some(info) = read_bytes(&prefix) {
+            if !info.is_empty() {
+                return Some(info);
+            }
+        }
+    }
+    file.seek(SeekFrom::Start(0)).ok()?;
     let mut reader = std::io::BufReader::new(file);
     let exif = exif::Reader::new().read_from_container(&mut reader).ok()?;
     Some(build(&exif))

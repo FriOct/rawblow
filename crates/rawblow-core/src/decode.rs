@@ -384,6 +384,7 @@ fn decode_best_embedded(
 /// 파일 앞부분 최대 `max` 바이트만 읽는다.
 fn read_prefix(path: &Path, max: usize) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
+    let _io = crate::iogate::acquire(path);
     let mut buf = Vec::new();
     std::fs::File::open(path)?
         .take(max as u64)
@@ -394,6 +395,7 @@ fn read_prefix(path: &Path, max: usize) -> std::io::Result<Vec<u8>> {
 
 /// 전체 파일 읽기(폴백). BYTES_READ에 집계해 느린 드라이브에서의 전체파일 폴백을 추적한다.
 fn read_whole(path: &Path) -> std::io::Result<Vec<u8>> {
+    let _io = crate::iogate::acquire(path);
     let buf = std::fs::read(path)?;
     count_read(buf.len());
     Ok(buf)
@@ -403,6 +405,7 @@ fn read_whole(path: &Path) -> std::io::Result<Vec<u8>> {
 /// 정확히 가져오는 데 쓴다. EOF를 넘으면 가능한 만큼만 읽는다.
 fn read_range(path: &Path, offset: u64, len: usize) -> std::io::Result<Vec<u8>> {
     use std::io::{Read, Seek, SeekFrom};
+    let _io = crate::iogate::acquire(path);
     let mut f = std::fs::File::open(path)?;
     f.seek(SeekFrom::Start(offset))?;
     let mut buf = Vec::new();
@@ -414,6 +417,7 @@ fn read_range(path: &Path, offset: u64, len: usize) -> std::io::Result<Vec<u8>> 
 /// 파일 앞 `max` 바이트만 헤더로 읽는다(IFD 파싱용). 못 읽으면 빈 벡터.
 fn read_header(path: &Path, max: usize) -> Vec<u8> {
     use std::io::Read;
+    let _io = crate::iogate::acquire(path);
     let mut buf = vec![0u8; max];
     let n = match std::fs::File::open(path).and_then(|mut f| f.read(&mut buf)) {
         Ok(n) => n,

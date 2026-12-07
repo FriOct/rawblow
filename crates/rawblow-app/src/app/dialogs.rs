@@ -369,7 +369,8 @@ impl RawBlowApp {
             // 표 영역은 이 높이에서 헤더를 뺀 만큼이고 푸터는 그 아래에 붙는다 — 푸터 위 여백을 8pt 줄이고
             // 여기서 8pt 늘려 창 전체 높이는 그대로, 오른쪽 열 마지막 줄이 걸리지 않게 했다.
             // 윈도우 맑은 고딕은 568에서 좌열 마지막 줄이 1pt 걸려 2pt 더 둔다(900×600 화면에도 들어가는 만큼).
-            .fixed_size(Vec2::new(680.0, 570.0))
+            // Linux Noto Sans CJK는 줄 높이가 더 커서 570에서 1.5pt 걸려 572(900×600에서도 들어간다).
+            .fixed_size(Vec2::new(680.0, 572.0))
             .frame(modal_frame())
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {

@@ -45,6 +45,9 @@ fn cjk_candidates(lang: Lang) -> Vec<&'static str> {
             "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
             "/usr/share/fonts/NotoSansKR-Regular.otf",
             "/usr/share/fonts/google-noto/NotoSansKR-Regular.ttf",
+            // Ubuntu/Debian: fonts-nanum(한국어 설치 기본), fonts-droid-fallback(CJK 최소 폴백).
+            "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+            "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
         ]
     }
 }

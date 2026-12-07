@@ -573,8 +573,18 @@ impl RawBlowApp {
 
         // 툴바 LUT 목록(설정 「LUT 폴더」).
         app.reload_lut_files();
-        // 마지막 폴더 자동 복원.
-        if let Some(last) = app.cfg.last_folder.clone() {
+        // 마지막 폴더 자동 복원. 명령줄 경로(폴더, 또는 파일이면 그 부모 폴더)가 있으면 그것이 우선한다 —
+        // `rawblow ~/Pictures/day1`, 파일 관리자의 "다른 프로그램으로 열기"(Linux).
+        let cli_folder = std::env::args_os().nth(1).map(PathBuf::from).and_then(|p| {
+            if p.is_dir() {
+                Some(p)
+            } else {
+                p.parent().filter(|d| p.is_file() && d.is_dir()).map(|d| d.to_path_buf())
+            }
+        });
+        if let Some(p) = cli_folder {
+            app.open_folder(p);
+        } else if let Some(last) = app.cfg.last_folder.clone() {
             let p = PathBuf::from(last);
             if p.is_dir() {
                 app.open_folder(p);
